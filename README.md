@@ -167,7 +167,7 @@ SELECT id, drex_choice(body, 'Which team should handle this ticket?', '["billing
 FROM tickets;
 
 -- Rate on an ordered scale, with Drex Max
-SELECT id, drex_score(body, 'How urgent is this ticket?', '["low", "medium", "high"]', model => 'drex-max') -> 'score'
+SELECT id, drex_score(body, 'How urgent is this ticket?', '["low", "medium", "high"]', model => 'drex-latest') -> 'score'
 FROM tickets;
 
 -- Several questions about each row in one request
@@ -209,7 +209,8 @@ the wait Drex asks for.
 
 ## Configuration and behavior
 
-Text and JSON calls default to `drex-v2.0`; image calls default to `drex-max`. Set `model =>` to override it.
+Text and JSON calls default to `drex-v2.0`; image calls default to `drex-max`. Both are retired ids that Drex answers
+with `drex-max-v1.2`. Set `model =>` to override it, for example `model => 'drex-latest'` for text.
 Invalid questions, authentication failures and unknown models fail the statement; row-specific failures return
 NULL with a warning. Retryable failures get at most five attempts within 120 seconds.
 See [the API reference](docs/API.md) for SQLSTATEs, cancellation and provider configuration.
