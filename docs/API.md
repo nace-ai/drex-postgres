@@ -13,8 +13,8 @@ read criteria and questions as drex-duckdb's `prompt_drex` does.
 | `drex_decide_image(state jsonb, images bytea[], questions jsonb, model text DEFAULT 'drex-max')` | `jsonb`: Drex's response body |
 | `drex_decide_batch(states jsonb[], questions jsonb, model text DEFAULT 'drex-v2.0', concurrency integer DEFAULT 8)` | `jsonb[]`: one response body per state, in order |
 
-Optional arguments can be named: `drex_noul(body, 'Refund?', model => 'drex-max')`. A NULL or empty `model` means
-the default.
+Optional arguments can be named: `drex_noul(body, 'Refund?', model => 'drex-latest')`. A NULL or empty `model` means
+the default: `drex-v2.0`, or `drex-max` for images, both retired ids that Drex answers with `drex-max-v1.2`.
 
 ## Arguments
 
