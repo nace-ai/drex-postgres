@@ -62,11 +62,11 @@ Clone this repository first; all paths below are relative to its root. The Pytho
 source, not PyPI. Use psql 15+ for the `\getenv` command below.
 
 ```sh
-git clone --branch v0.3.1 https://github.com/nace-ai/drex-postgres.git
+git clone --branch v0.3.2 https://github.com/nace-ai/drex-postgres.git
 cd drex-postgres
 ```
 
-`v0.3.1` is the latest release; [CHANGELOG.md](CHANGELOG.md) lists each release's changes. To upgrade, check out the
+`v0.3.2` is the latest release; [CHANGELOG.md](CHANGELOG.md) lists each release's changes. To upgrade, check out the
 new release, reinstall the package (PL/Python variant), and run the same script again: it replaces the functions and
 keeps `drex_settings` and your grants. Sessions opened afterwards use the new version.
 
@@ -177,10 +177,11 @@ SELECT id, drex_decide(to_jsonb(body), '{
 }') -> 'answers'
 FROM tickets;
 
--- Images, with Drex Max. Requires a real PNG at /srv/receipts/1.png on the database server
+-- Images, with drex-latest (Drex Max v2). Requires a real PNG at /srv/receipts/1.png on the database server
 -- and permission to call pg_read_binary_file; unavailable to most managed-service roles.
 SELECT drex_decide_image('"Receipt photo"', ARRAY[pg_read_binary_file('/srv/receipts/1.png')],
-                         '{"receipt": {"type": "noul", "instructions": "Is this a receipt?"}}');
+                         '{"receipt": {"type": "noul", "instructions": "Is this a receipt?"}}',
+                         model => 'drex-latest');
 ```
 
 ### Many rows: `drex_decide_batch`
@@ -210,7 +211,8 @@ the wait Drex asks for.
 ## Configuration and behavior
 
 Text and JSON calls default to `drex-v2.0`; image calls default to `drex-max`. Both are retired ids that Drex answers
-with `drex-max-v1.2`. Set `model =>` to override it, for example `model => 'drex-latest'` for text.
+with `drex-max-v1.2`. Set `model =>` to override it, for example `model => 'drex-latest'`, which points to
+`drex-max-v2` and reads images too.
 Invalid questions, authentication failures and unknown models fail the statement; row-specific failures return
 NULL with a warning. Retryable failures get at most five attempts within 120 seconds.
 See [the API reference](docs/API.md) for SQLSTATEs, cancellation and provider configuration.
@@ -236,8 +238,8 @@ docker run -d --rm --name drex-pg -p 55432:5432 -p 58787:8787 drex-postgres-test
 DREX_TEST_DSN=postgresql://postgres:postgres@127.0.0.1:55432/postgres uv run pytest
 ```
 
-`test/mock` is drex-duckdb's mock Drex API, vendored unchanged: it validates every request as Drex does and its
-responses against Drex's `openapi.json`. `tests/test_postgres.py` runs every test on both variants. No test needs an
+`test/mock` is drex-duckdb's mock Drex API, vendored with one addition, a `registry-2026-12` scenario that lists
+Drex's current models: it validates every request as Drex does and its responses against Drex's `openapi.json`. `tests/test_postgres.py` runs every test on both variants. No test needs an
 API key or calls Drex itself.
 
 ## Support and contributing

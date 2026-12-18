@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.2 (2026-12-17)
+
+Image calls work again with Drex's current models. Nothing else changes, defaults included.
+
+- `drex-max-v1.2` and `drex-max-v2` read images. Drex now lists `drex-max` and `drex-max-v1.1` as retired ids it
+  answers with `drex-max-v1.2`, and `drex-latest` as pointing to `drex-max-v2`. Earlier releases knew only `drex-max`
+  and `drex-max-v1.1` as image models, so they refused every image call, the default `drex-max` included, with
+  `does not read images`. Both variants now treat all four as image models, and any name that points to one.
+- Requests identify themselves as `drex-postgres/0.3.2` and `drex-postgres-http/0.3.2` in `X-Nace-Client`.
+
 ## 0.3.1 (2026-11-03)
 
 Fixes to installing either script. Nothing changes in what the functions send or return, apart from the version.

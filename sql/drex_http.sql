@@ -56,7 +56,7 @@ REVOKE ALL ON drex_settings FROM PUBLIC;
 
 -- drex-postgres-http/<version>, sent as User-Agent and X-Nace-Client
 CREATE OR REPLACE FUNCTION _drex_client_name() RETURNS text
-LANGUAGE sql IMMUTABLE SET search_path FROM CURRENT AS $$ SELECT 'drex-postgres-http/0.3.1' $$;
+LANGUAGE sql IMMUTABLE SET search_path FROM CURRENT AS $$ SELECT 'drex-postgres-http/0.3.2' $$;
 
 --------------------------------------------------------------------------------------------------------------------
 -- Questions: the checks every function makes before it sends anything (drex_postgres/questions.py)
@@ -556,10 +556,11 @@ BEGIN
         END IF;
         IF jsonb_typeof(result.response -> 'models') = 'array'
            AND NOT EXISTS (SELECT FROM jsonb_array_elements(result.response -> 'models') m WHERE jsonb_typeof(m -> 'name') IS DISTINCT FROM 'string') THEN
-            -- A model reads images when it, or the version its alias_for names, is an image model
+            -- A model reads images when it, or the version its alias_for names, is an image model. The same list as
+            -- IMAGE_MODELS in src/drex_postgres/client.py
             SELECT coalesce(jsonb_agg(jsonb_build_object('name', m ->> 'name', 'images',
                        coalesce(CASE WHEN jsonb_typeof(m -> 'alias_for') = 'string' THEN m ->> 'alias_for' END, m ->> 'name')
-                           IN ('drex-max', 'drex-max-v1.1')) ORDER BY i), '[]')
+                           IN ('drex-max', 'drex-max-v1.1', 'drex-max-v1.2', 'drex-max-v2')) ORDER BY i), '[]')
             INTO models FROM jsonb_array_elements(result.response -> 'models') WITH ORDINALITY AS a(m, i);
         ELSIF jsonb_typeof(result.response -> 'data') = 'array'
               AND NOT EXISTS (SELECT FROM jsonb_array_elements(result.response -> 'data') m WHERE jsonb_typeof(m -> 'id') IS DISTINCT FROM 'string') THEN
