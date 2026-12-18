@@ -161,6 +161,21 @@ def test_drex_decide_image_reads_images_in_order(db: Variant) -> None:
     assert [r["image_colours"] for r in db.requests()] == [["blue"], ["red", "blue"], ["blue", "red"]]
 
 
+def test_the_current_registry_reads_images_with_the_default_and_drex_latest(db: Variant) -> None:
+    # Drex now lists drex-max-v1.2 and drex-max-v2, drex-latest pointing to drex-max-v2, and drex-max (the default)
+    # as a retired id served by drex-max-v1.2
+    db.use("registry-2026-12")
+    colours = [
+        db.one("SELECT drex_decide_image('\"\"', ARRAY[%s::bytea], %s) -> 'answers' -> 'colour' ->> 'choice'", [BLUE, COLOURS]),
+        db.one(
+            "SELECT drex_decide_image('\"\"', ARRAY[%s::bytea], %s, model => 'drex-latest') -> 'answers' -> 'colour' ->> 'choice'",
+            [BLUE, COLOURS],
+        ),
+    ]
+    assert colours == ["blue", "blue"]
+    assert [r["model"] for r in db.requests()] == ["drex-max", "drex-latest"]
+
+
 def test_images_with_a_text_model_fail_the_query(db: Variant) -> None:
     with pytest.raises(errors.InvalidParameterValue, match="drex-v2.0 does not read images; use an image model such as drex-max"):
         db.one("SELECT drex_decide_image('\"\"', ARRAY[%s::bytea], %s, model => 'drex-v2.0')", [RED, COLOURS])

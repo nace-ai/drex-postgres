@@ -149,6 +149,16 @@ def test_an_alias_of_an_image_model_reads_images(api, mock: Mock) -> None:
     assert [r["model"] for r in mock.requests(ns)] == ["drex-v1.0"]
 
 
+@pytest.mark.parametrize("model", [None, "drex-latest", "drex-max-v2", "drex-max-v1.2", "drex-max-v1.1"])
+def test_the_current_registry_reads_images_with_the_default_and_drex_latest(api, mock: Mock, model: str | None) -> None:
+    # Drex now lists drex-max-v1.2 and drex-max-v2, drex-latest pointing to drex-max-v2, and drex-max (the default)
+    # and drex-max-v1.1 as retired ids served by drex-max-v1.2
+    ns = api("registry-2026-12")
+    body = json.loads(drex_decide_image(Host(), json.dumps(""), [BLUE], COLOURS, model))
+    assert body["answers"]["colour"]["choice"] == "blue"
+    assert [r["model"] for r in mock.requests(ns)] == [model or "drex-max"]
+
+
 def test_a_null_image_or_no_images_sends_nothing(api, mock: Mock) -> None:
     ns = api()
     host = Host()

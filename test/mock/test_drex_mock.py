@@ -182,6 +182,24 @@ class MockTest(unittest.TestCase):
         for model in payload["models"]:
             self.assertEqual(set(model), {"name", "description", "release_date", "alias_for"})
 
+    def test_registry_2026_12_lists_two_image_models_and_retires_the_rest_to_v1_2(self):
+        status, _, payload = self.api("registry-2026-12", "/v1/models")
+        self.assertEqual(status, 200)
+        aliases = {m["name"]: m["alias_for"] for m in payload["models"]}
+        self.assertEqual(aliases["drex-latest"], "drex-max-v2")
+        self.assertEqual((aliases["drex-max-v1.2"], aliases["drex-max-v2"]), (None, None))
+        retired = ("drex-v1.0", "drex-v1.1", "drex-v1.5", "drex-v2.0", "drex-max", "drex-max-v1.1", "drex-max-finance")
+        self.assertEqual({aliases[name] for name in retired}, {"drex-max-v1.2"})
+        # drex-max is served by drex-max-v1.2, which reads images
+        body = {
+            "model": "drex-max",
+            "state": "",
+            "images": [self.image("blue")],
+            "questions": {"c": {"type": "choice", "instructions": "Image 1?", "criteria": {"red": None, "blue": None}}},
+        }
+        status, _, payload = self.api("registry-2026-12", "/v1/systemone", body)
+        self.assertEqual((status, payload["model"], payload["answers"]["c"]["choice"]), (200, "drex-max-v1.2", "blue"))
+
     def test_models_refuses_a_missing_or_malformed_key(self):
         for key in (None, "nace_sk_short"):
             status, _, payload = self.api("ok", "/v1/models", key=key)

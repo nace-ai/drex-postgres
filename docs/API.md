@@ -34,7 +34,9 @@ the default: `drex-v2.0`, or `drex-max` for images, both retired ids that Drex a
   Drex would bill the request and drop that answer. `criteria` takes the forms above.
 - **`images`**: 1 to 8 PNG, JPEG or WebP images, read as bytes; Drex never fetches a URL. Inline images count toward
   Drex's 4 MiB request body, about 3 MiB of image bytes. A NULL image, or an empty array, returns NULL and sends
-  nothing, and a row with more than 8 returns NULL with a warning. Only `drex-max` and `drex-max-v1.1` read images.
+  nothing, and a row with more than 8 returns NULL with a warning. `drex-latest` (`drex-max-v2`) and `drex-max-v1.2`
+  read images. `drex-max` and `drex-max-v1.1` are retired ids that Drex answers with `drex-max-v1.2`, so they read
+  images too.
 - **`states`** and **`images`** are one-dimensional arrays.
 - **`model`** is checked against `GET /v1/models`, cached per session. On OpenRouter, a name without an owner is read
   as `nace-ai/<name>`.

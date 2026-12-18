@@ -50,8 +50,10 @@ RETRYABLE_STATUSES = frozenset({408, 429, 500, 502, 503, 504, 529})
 POLL_SECONDS = 0.2
 
 #: The versions that read images. Drex's GET /v1/models has no image field, so the list lives here; a listed model
-#: reads images when it is one of these or its alias_for names one. OpenRouter lists each model's modalities
-IMAGE_MODELS = frozenset({"drex-max", "drex-max-v1.1"})
+#: reads images when it is one of these or its alias_for names one. drex-max and drex-max-v1.1 are for registries
+#: that still list them as versions; Drex now lists them as retired ids served by drex-max-v1.2. OpenRouter lists each
+#: model's modalities
+IMAGE_MODELS = frozenset({"drex-max", "drex-max-v1.1", "drex-max-v1.2", "drex-max-v2"})
 
 CLIENT_NAME = f"drex-postgres/{__version__}"
 OPENROUTER_REFERER = "https://nace.ai"
